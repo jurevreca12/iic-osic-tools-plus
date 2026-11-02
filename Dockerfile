@@ -148,4 +148,5 @@ RUN cd /foss/tools && \
     make -j `nproc`
 
 RUN pip install fpgacapzero fastapi uvicorn
+RUN pip install jupyter cocotb_kernel
 USER designer
