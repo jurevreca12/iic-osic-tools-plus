@@ -149,4 +149,5 @@ RUN cd /foss/tools && \
 
 RUN pip install fpgacapzero fastapi uvicorn
 RUN pip install jupyter cocotb_kernel
+RUN pip install pre-commit rvgen
 USER designer
