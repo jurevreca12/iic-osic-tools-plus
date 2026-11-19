@@ -9,14 +9,24 @@ RUN apt update && \
 RUN pip install  "cython<3.0.0" wheel && \
     pip install "PyYAML==5.2" --no-build-isolation && \ 
     pip install vcs_versioning pyelftools pexpect && \
-    pip install git+https://github.com/jurevreca12/forastero.git@f546470 \
+    pip install git+https://github.com/jurevreca12/forastero.git@f319935 \
                 git+https://github.com/riscv-software-src/riscv-config@54171f2 \
                 git+https://github.com/riscv-software-src/riscv-isac@777d2b4 \
                 git+https://github.com/riscv-software-src/riscof@aa146d4 \
                 git+https://github.com/jurevreca12/pyspike.git@7c92846 \
                 git+https://github.com/jurevreca12/riscv-python-model@24daba0 && \
-    pip install git+https://github.com/cocotb/cocotb.git@c463647 # installed separetly - version conflict
-RUN pip install pytest
+    pip install git+https://github.com/cocotb/cocotb.git@7cf5363 # installed separetly - version conflict
+RUN pip install \
+	pytest \
+ 	pytest-xdist \
+	fpgacapzero \
+	fastapi \
+	uvicorn \
+	jupyter \
+	cocotb_kernel \
+	pre-commit \
+	rvgen
+
 
 USER root
 RUN curl -L https://github.com/sifive/elf2hex/archive/refs/tags/v20.08.00.00.tar.gz -o elf2hex.tar.gz && \
@@ -147,7 +157,5 @@ RUN cd /foss/tools && \
     ./configure && \
     make -j `nproc`
 
-RUN pip install fpgacapzero fastapi uvicorn
-RUN pip install jupyter cocotb_kernel
-RUN pip install pre-commit rvgen
+
 USER designer
