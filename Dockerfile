@@ -1,4 +1,4 @@
-FROM hpretl/iic-osic-tools-devcontainer:latest
+FROM hpretl/iic-osic-tools-devcontainer:2026.11
 USER root
 RUN apt update && \
     apt install -y --only-upgrade python3-pip && \
@@ -9,7 +9,7 @@ RUN apt update && \
 RUN pip install  "cython<3.0.0" wheel && \
     pip install "PyYAML==5.2" --no-build-isolation && \ 
     pip install vcs_versioning pyelftools pexpect && \
-    pip install git+https://github.com/jurevreca12/forastero.git@f319935 \
+    pip install git+https://github.com/jurevreca12/forastero.git@799ca81 \
                 git+https://github.com/riscv-software-src/riscv-config@54171f2 \
                 git+https://github.com/riscv-software-src/riscv-isac@777d2b4 \
                 git+https://github.com/riscv-software-src/riscof@aa146d4 \
@@ -136,7 +136,7 @@ RUN cd /foss/tools/nextpnr-xilinx && \
     ./build/bbasm -l xilinx/xc7z020.bba xilinx/xc7z020.bin && \
     rm xilinx/xc7z020.bba
 
-RUN apt install g++ unzip zip
+RUN apt -y install g++ unzip zip
 
 RUN wget https://github.com/bazelbuild/bazelisk/releases/download/v1.29.0/bazelisk-amd64.deb && \
     apt install ./bazelisk-amd64.deb && \
@@ -149,13 +149,16 @@ RUN cd /foss/tools && \
 
 RUN sudo apt -y install openfpgaloader liblz4-dev
 
+# replace verilator with latest main for UVM support
 RUN cd /foss/tools && \
-    git clone https://github.com/verilator/verilator verilator2 && \
-    cd verilator2 && \
-    git checkout v5.038 && \
+    rm -rf verilator && \
+    git clone --filter=blob:none --no-checkout https://github.com/verilator/verilator verilator_src && \
+    cd verilator_src && \
+    git checkout 822dc1e && \
     autoconf && \
-    ./configure && \
-    make -j `nproc`
-
+    ./configure --prefix=/foss/tools/verilator && \
+    make -j `nproc` && \
+    make install && \
+    find "/foss/tools/verilator" -type f -executable -exec strip {} \;
 
 USER designer
